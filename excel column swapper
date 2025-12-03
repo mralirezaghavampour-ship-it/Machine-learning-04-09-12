@@ -1,0 +1,35 @@
+import pandas as pd
+from openpyxl import load_workbook
+
+# 1) خواندن فایل
+file_path = "input.xlsx"   # نام فایل ورودی
+df = pd.read_excel(file_path)
+
+# 2) جابه‌جایی ستون دوم و سوم
+cols = df.columns.tolist()
+cols[1], cols[2] = cols[2], cols[1]
+df = df[cols]
+
+# 3) محاسبه میانگین‌ها
+mean_height = df.iloc[:,2].mean()   # اگر ستون سوم قد است
+mean_weight = df.iloc[:,1].mean()   # اگر ستون دوم وزن است
+
+# 4) ذخیره دیتافریم اصلاح‌شده
+output_file = "output.xlsx"
+df.to_excel(output_file, index=False)
+
+# 5) نوشتن میانگین‌ها در پایین فایل
+wb = load_workbook(output_file)
+ws = wb.active
+
+last_row = ws.max_row + 2  # دو ردیف فاصله
+
+ws.cell(row=last_row, column=1, value="میانگین وزن:")
+ws.cell(row=last_row, column=2, value=mean_weight)
+
+ws.cell(row=last_row+1, column=1, value="میانگین قد:")
+ws.cell(row=last_row+1, column=2, value=mean_height)
+
+wb.save(output_file)
+
+print("انجام شد.")
